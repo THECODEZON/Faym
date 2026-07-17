@@ -1,0 +1,40 @@
+/** @type {import('ts-jest').JestConfigWithTsJest} */
+module.exports = {
+  preset: 'ts-jest',
+  testEnvironment: 'node',
+  roots: ['<rootDir>/tests'],
+  testMatch: ['**/*.test.ts'],
+  moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/src/$1',
+    '^@config/(.*)$': '<rootDir>/src/config/$1',
+    '^@middleware/(.*)$': '<rootDir>/src/middleware/$1',
+    '^@services/(.*)$': '<rootDir>/src/services/$1',
+    '^@repositories/(.*)$': '<rootDir>/src/repositories/$1',
+    '^@controllers/(.*)$': '<rootDir>/src/controllers/$1',
+    '^@validators/(.*)$': '<rootDir>/src/validators/$1',
+    '^@utils/(.*)$': '<rootDir>/src/utils/$1',
+    '^@routes/(.*)$': '<rootDir>/src/routes/$1',
+    '^@jobs/(.*)$': '<rootDir>/src/jobs/$1',
+  },
+  collectCoverageFrom: [
+    'src/**/*.ts',
+    '!src/index.ts',
+    '!src/prisma/seed.ts',
+    '!src/docs/**',
+    '!src/**/*.d.ts',
+  ],
+  coverageDirectory: 'coverage',
+  coverageReporters: ['text', 'lcov', 'clover'],
+  coverageThreshold: {
+    global: {
+      branches: 40,
+      functions: 60,
+      lines: 75,
+      statements: 75,
+    },
+  },
+  setupFiles: ['<rootDir>/tests/setup.ts'],
+  verbose: true,
+  clearMocks: true,
+  restoreMocks: true,
+};

@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+.env
+logs
+*.log
+.git
+.gitignore
+docker-compose.yml
+README.md
+.eslintrc.json
+.prettierrc
+*.md
+tests

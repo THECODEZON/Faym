@@ -1,0 +1,53 @@
+version: '3.9'
+
+services:
+  # ── PostgreSQL Database ──────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: payout-postgres
+    restart: unless-stopped
+    ports:
+      - '5432:5432'
+    environment:
+      POSTGRES_USER: payout_user
+      POSTGRES_PASSWORD: payout_pass
+      POSTGRES_DB: payout_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U payout_user -d payout_db']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - payout-network
+
+  # ── Application ─────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: payout-app
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://payout_user:payout_pass@postgres:5432/payout_db?schema=public
+      JWT_SECRET: production-secret-key-change-this-to-a-secure-random-string
+      JWT_EXPIRES_IN: 24h
+      LOG_LEVEL: info
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - payout-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  payout-network:
+    driver: bridge
